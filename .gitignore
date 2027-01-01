@@ -1,0 +1,6 @@
+/target/
+cache/
+*.mp3
+*.wav
+*.flac
+*.ogg

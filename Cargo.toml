@@ -1,0 +1,13 @@
+[package]
+name = "music-player-rust"
+version = "0.1.0"
+edition = "2021"
+description = "Pemutar musik desktop (GUI egui) offline + online, berbahasa Rust"
+
+[dependencies]
+eframe = "0.29"
+rodio = { version = "0.20", default-features = false, features = ["symphonia-all"] }
+ureq = { version = "2", features = ["tls"] }
+
+[profile.release]
+opt-level = 2
