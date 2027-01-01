@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use eframe::egui;
+
 const EXTS: [&str; 4] = ["mp3", "wav", "flac", "ogg"];
 
 fn scan_folder(dir: &Path) -> Vec<PathBuf> {
@@ -40,7 +42,19 @@ fn cache_dir() -> PathBuf {
 
 /// Unduh URL audio ke cache lalu kembalikan path file-nya (streaming sederhana).
 fn download_url(url: &str) -> Result<PathBuf, String> {
-    let resp = ureq::get(url)
+    let mut builder = ureq::AgentBuilder::new();
+    if let Ok(proxy) = std::env::var("HTTPS_PROXY")
+        .or_else(|_| std::env::var("https_proxy"))
+        .or_else(|_| std::env::var("HTTP_PROXY"))
+        .or_else(|_| std::env::var("http_proxy"))
+    {
+        if let Ok(p) = ureq::Proxy::new(&proxy) {
+            builder = builder.proxy(p);
+        }
+    }
+    let resp = builder
+        .build()
+        .get(url)
         .set("User-Agent", "music-player-rust/0.1")
         .call()
         .map_err(|e| format!("gagal unduh: {e}"))?;
